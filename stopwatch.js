@@ -20,7 +20,10 @@
     }
 
     elapsed() {
-      return this.elapsedMs + (this.running ? performance.now() - this.startedAtPerformance : 0);
+      if (!this.running) return this.elapsedMs;
+      const performanceElapsed = performance.now() - this.startedAtPerformance;
+      const wallClockElapsed = Date.now() - this.startedAtEpoch;
+      return this.elapsedMs + Math.max(0, performanceElapsed, wallClockElapsed);
     }
 
     toggle() {

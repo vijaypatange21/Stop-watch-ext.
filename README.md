@@ -9,7 +9,7 @@ A lightweight Manifest V3 Chrome extension that places one or more glass-style s
 - Compact pill mode, draggable placement, four corners or custom position.
 - Per-widget label, opacity, and backdrop blur settings.
 - Shared stopwatch state and lap history saved in `chrome.storage.local` and synchronized across open YouTube tabs.
-- A common start-time anchor keeps running timers aligned across tabs and lets them continue while switching tabs, suspending Chrome, or reopening YouTube later. Each tab renders elapsed time with `performance.now()`.
+- A common start-time anchor keeps running timers aligned across tabs and lets them continue while switching tabs, minimizing Chrome, suspending Chrome, or reopening YouTube later. Elapsed time uses `performance.now()` with a wall-clock fallback when a tab is throttled or suspended.
 - Opacity and other widget settings persist between videos and synchronize to other open YouTube tabs.
 - macOS Option shortcuts, configurable in Chrome.
 - YouTube SPA navigation and player replacement handling.
