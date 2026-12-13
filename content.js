@@ -546,6 +546,16 @@
   }
 
   function runCommand(command) {
+    if (command === "open-stopwatch") {
+      state.visible = true;
+      if (instances.size === 0) {
+        addStopwatch();
+        return;
+      }
+      for (const instance of instances.values()) updateWidget(instance);
+      persist();
+      return;
+    }
     if (command === "toggle-stopwatch") {
       state.visible = !state.visible;
       for (const instance of instances.values()) updateWidget(instance);

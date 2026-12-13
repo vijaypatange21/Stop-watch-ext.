@@ -32,6 +32,7 @@ After updating source files, click **Reload** on the extension card and refresh 
 - Use the **−** control to collapse to a timer pill. Click the pill to expand it.
 - Use **Copy** in the lap section to copy the lap list and fastest/slowest annotations.
 - The remove action is in the widget settings.
+- **Open or create without starting:** assign `Ctrl+S` to the **Open a stopped stopwatch or create one without starting it** command in [`chrome://extensions/shortcuts`](chrome://extensions/shortcuts). It reveals existing timers, or creates one paused if none exist. Video playback never starts a stopwatch.
 - In macOS Chrome, the default shortcuts are **Option+S** (show/hide), **Option+P** (start/pause), **Option+R** (reset), and **Option+L** (lap). Commands target the last focused stopwatch, or the first available one.
 - Change or unset shortcuts at [`chrome://extensions/shortcuts`](chrome://extensions/shortcuts). Chrome may require a reload of the YouTube tab after changing the extension.
 
@@ -46,6 +47,7 @@ Run these checks in Chrome on macOS, including an Apple Silicon Mac and a Retina
 - [ ] Add multiple stopwatches; verify timers, laps, settings, and removal are independent.
 - [ ] Drag with a trackpad; test every corner and custom positioning after resizing the player.
 - [ ] Option shortcuts and shortcut customization; verify typing into the label input does not trigger player shortcuts.
+- [ ] Assign Ctrl+S to the open/create command; verify it only reveals or creates a paused timer and video playback does not start it.
 - [ ] Refresh a YouTube tab with a running timer and with saved laps.
 - [ ] Navigate to another video through YouTube SPA controls; then replace/reload the player.
 - [ ] Switch tabs or suspend the browser, then confirm the displayed elapsed time catches up.

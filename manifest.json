@@ -17,6 +17,9 @@
       "suggested_key": { "default": "Alt+S", "mac": "Alt+S" },
       "description": "Show or hide the stopwatch"
     },
+    "open-stopwatch": {
+      "description": "Open a stopped stopwatch or create one without starting it"
+    },
     "toggle-timer": {
       "suggested_key": { "default": "Alt+P", "mac": "Alt+P" },
       "description": "Start or pause the active stopwatch"
