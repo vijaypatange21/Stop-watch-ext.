@@ -1,0 +1,41 @@
+
+{
+  "manifest_version": 3,
+  "name": "YouTube Floating Stopwatch",
+  "version": "1.1.0",
+  "description": "A glassy, multi-instance stopwatch that stays inside YouTube's video player, including fullscreen.",
+  "permissions": ["storage", "unlimitedStorage", "activeTab"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "YouTube Floating Stopwatch",
+    "default_popup": "popup.html"
+  },
+  "commands": {
+    "toggle-stopwatch": {
+      "suggested_key": { "default": "Alt+S", "mac": "Alt+S" },
+      "description": "Show or hide the stopwatch"
+    },
+    "toggle-timer": {
+      "suggested_key": { "default": "Alt+P", "mac": "Alt+P" },
+      "description": "Start or pause the active stopwatch"
+    },
+    "reset-timer": {
+      "suggested_key": { "default": "Alt+R", "mac": "Alt+R" },
+      "description": "Reset the active stopwatch"
+    },
+    "record-lap": {
+      "suggested_key": { "default": "Alt+L", "mac": "Alt+L" },
+      "description": "Record a lap on the active stopwatch"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["stopwatch.js", "storage.js", "content.js"],
+      "css": ["style.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
