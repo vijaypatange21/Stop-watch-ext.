@@ -1,30 +1,37 @@
 (() => {
   class Stopwatch {
     constructor(record) {
-      const restoredElapsed = Number.isFinite(record.elapsedMs) ? record.elapsedMs : 0;
-      const downtime = record.running && Number.isFinite(record.savedAt)
-        ? Math.max(0, Date.now() - record.savedAt)
-        : 0;
-
-      this.elapsedMs = restoredElapsed + downtime;
+      this.elapsedMs = Number.isFinite(record.elapsedMs) ? record.elapsedMs : 0;
       this.running = Boolean(record.running);
-      this.startedAt = this.running ? performance.now() : 0;
+      this.startedAtEpoch = this.running && Number.isFinite(record.startedAtEpoch)
+        ? record.startedAtEpoch
+        : this.running ? Date.now() : null;
+      if (this.running && !Number.isFinite(record.startedAtEpoch) && Number.isFinite(record.savedAt)) {
+        this.elapsedMs += Math.max(0, Date.now() - record.savedAt);
+        this.startedAtEpoch = Date.now();
+      }
+      const elapsedSinceStart = this.running
+        ? Math.max(0, Date.now() - this.startedAtEpoch)
+        : 0;
+      this.startedAtPerformance = this.running ? performance.now() - elapsedSinceStart : 0;
       this.lastLapElapsedMs = Number.isFinite(record.lastLapElapsedMs)
         ? record.lastLapElapsedMs
         : 0;
     }
 
     elapsed() {
-      return this.elapsedMs + (this.running ? performance.now() - this.startedAt : 0);
+      return this.elapsedMs + (this.running ? performance.now() - this.startedAtPerformance : 0);
     }
 
     toggle() {
       if (this.running) {
         this.elapsedMs = this.elapsed();
         this.running = false;
-        this.startedAt = 0;
+        this.startedAtEpoch = null;
+        this.startedAtPerformance = 0;
       } else {
-        this.startedAt = performance.now();
+        this.startedAtEpoch = Date.now();
+        this.startedAtPerformance = performance.now();
         this.running = true;
       }
     }
@@ -32,7 +39,8 @@
     reset() {
       this.elapsedMs = 0;
       this.lastLapElapsedMs = 0;
-      this.startedAt = this.running ? performance.now() : 0;
+      this.startedAtEpoch = this.running ? Date.now() : null;
+      this.startedAtPerformance = this.running ? performance.now() : 0;
     }
 
     lap() {
@@ -44,8 +52,9 @@
 
     snapshot() {
       return {
-        elapsedMs: this.elapsed(),
+        elapsedMs: this.elapsedMs,
         running: this.running,
+        startedAtEpoch: this.startedAtEpoch,
         savedAt: Date.now(),
         lastLapElapsedMs: this.lastLapElapsedMs
       };

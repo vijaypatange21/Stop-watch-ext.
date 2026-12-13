@@ -7,9 +7,9 @@
   const instances = new Map();
   const corners = ["top-right", "top-left", "bottom-right", "bottom-left"];
   let state;
+  let pendingSharedState;
   let activeId = null;
   let renderFrame = 0;
-  let lastSavedAt = 0;
   let saveQueue = Promise.resolve();
   let resizeObserver;
   let observedPlayer;
@@ -48,13 +48,13 @@
 
   function persist() {
     if (!state) return;
-    const savedState = snapshot();
+    window.clearTimeout(saveTimer);
+    saveTimer = undefined;
     saveQueue = saveQueue
-      .then(() => Storage.save(savedState))
+      .then(() => Storage.save(snapshot()))
       .catch((error) => {
         showError(`Could not save settings: ${error.message}`);
       });
-    lastSavedAt = Date.now();
   }
 
   function schedulePersist() {
@@ -195,6 +195,7 @@
       updateAppearance(instance);
       schedulePersist();
     });
+    $(".sw-opacity-input").addEventListener("change", persist);
 
     $(".sw-blur-input").value = String(record.blur);
     $(".sw-blur-input").addEventListener("input", (event) => {
@@ -202,6 +203,7 @@
       updateAppearance(instance);
       schedulePersist();
     });
+    $(".sw-blur-input").addEventListener("change", persist);
 
     $(".sw-placement-input").value = record.placement;
     $(".sw-placement-input").addEventListener("change", (event) => {
@@ -362,6 +364,15 @@
     element.dataset.placement = record.placement;
     element.style.setProperty("--sw-stack", String(record.stack));
     element.querySelector(".sw-label").textContent = record.label;
+    if (document.activeElement !== element.querySelector(".sw-name-input")) {
+      element.querySelector(".sw-name-input").value = record.label;
+    }
+    if (document.activeElement !== element.querySelector(".sw-opacity-input")) {
+      element.querySelector(".sw-opacity-input").value = String(Math.round(record.opacity * 100));
+    }
+    if (document.activeElement !== element.querySelector(".sw-blur-input")) {
+      element.querySelector(".sw-blur-input").value = String(record.blur);
+    }
     element.querySelector(".sw-time").textContent = formatTime(timer.elapsed());
     element.querySelector(".sw-start").textContent = timer.running ? "Pause" : "Start";
     element.querySelector(".sw-start").setAttribute("aria-label", timer.running ? "Pause stopwatch" : "Start stopwatch");
@@ -410,7 +421,6 @@
       instance.element.querySelector(".sw-start").textContent = instance.timer.running ? "Pause" : "Start";
       anyRunning ||= instance.timer.running;
     }
-    if (Date.now() - lastSavedAt >= 5000) persist();
     if (anyRunning && !document.hidden) {
       renderFrame = requestAnimationFrame(renderAll);
     } else {
@@ -515,6 +525,7 @@
       label: `Stopwatch ${index + 1}`,
       elapsedMs: 0,
       running: false,
+      startedAtEpoch: null,
       savedAt: Date.now(),
       lastLapElapsedMs: 0,
       laps: [],
@@ -566,6 +577,40 @@
         || Boolean(target.closest("[contenteditable='true']")));
   }
 
+  function applySharedState(nextState) {
+    if (!state) return;
+    state.visible = nextState.visible;
+    const recordsById = new Map(nextState.stopwatches.map((record) => [record.id, record]));
+
+    for (const [id, instance] of instances) {
+      const record = recordsById.get(id);
+      if (!record) {
+        instance.element.remove();
+        instances.delete(id);
+        continue;
+      }
+      Object.assign(instance.record, record);
+      Object.assign(instance.timer, new Stopwatch(record));
+      updateWidget(instance);
+      recordsById.delete(id);
+    }
+
+    for (const record of recordsById.values()) createWidget(record);
+    if (!instances.has(activeId)) activeId = instances.keys().next().value || null;
+    state.stopwatches = [...instances.values()].map(({ record }) => record);
+    attachWidgets();
+    updateRenderLoop();
+  }
+
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    const stored = changes[Storage.key]?.newValue;
+    if (areaName === "local" && stored) {
+      const nextState = Storage.normalizeState(stored);
+      if (state) applySharedState(nextState);
+      else pendingSharedState = nextState;
+    }
+  });
+
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (!message || typeof message.type !== "string") return;
     if (message.type === "YT_STOPWATCH_COMMAND") {
@@ -583,7 +628,8 @@
 
   async function initialize() {
     try {
-      state = await Storage.load();
+      state = pendingSharedState || await Storage.load();
+      pendingSharedState = undefined;
       state.stopwatches.forEach((record) => createWidget(record));
       activeId = instances.keys().next().value || null;
       attachWidgets();
@@ -593,9 +639,7 @@
       observer.observe(document.documentElement, { childList: true, subtree: true });
       document.addEventListener("fullscreenchange", attachWidgets);
       document.addEventListener("yt-navigate-finish", attachWidgets);
-      window.addEventListener("pagehide", persist);
       document.addEventListener("visibilitychange", () => {
-        persist();
         updateRenderLoop();
       });
     } catch (error) {

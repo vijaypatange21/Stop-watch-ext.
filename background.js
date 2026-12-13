@@ -1,6 +1,7 @@
 chrome.commands.onCommand.addListener(async (command) => {
-  const tabs = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-  const tab = tabs[0];
+  const [activeTab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  const youtubeTabs = await chrome.tabs.query({ url: "https://www.youtube.com/*" });
+  const tab = youtubeTabs.find((candidate) => candidate.id === activeTab?.id) || youtubeTabs[0];
   if (!tab || typeof tab.id !== "number") return;
 
   chrome.tabs.sendMessage(tab.id, {

@@ -29,6 +29,7 @@
       elapsedMs: number(source.elapsedMs, 0, 0, Number.MAX_SAFE_INTEGER),
       running: source.running === true,
       savedAt: number(source.savedAt, Date.now(), 0, Number.MAX_SAFE_INTEGER),
+      startedAtEpoch: number(source.startedAtEpoch, null, 0, Number.MAX_SAFE_INTEGER),
       lastLapElapsedMs: number(source.lastLapElapsedMs, 0, 0, Number.MAX_SAFE_INTEGER),
       laps,
       opacity: number(source.opacity, 0.88, 0.45, 0.98),
@@ -52,7 +53,7 @@
       seenIds.add(stopwatch.id);
     }
     return {
-      version: 1,
+      version: 2,
       visible: source.visible !== false,
       stopwatches
     };
@@ -76,5 +77,5 @@
     await chrome.storage.local.set({ [KEY]: normalizeState(value) });
   }
 
-  window.YTStopwatchStorage = { load, save, normalizeState };
+  window.YTStopwatchStorage = { key: KEY, load, save, normalizeState };
 })();

@@ -8,8 +8,9 @@ A lightweight Manifest V3 Chrome extension that places one or more glass-style s
 - Lap history with fastest/slowest identification and copy-to-clipboard.
 - Compact pill mode, draggable placement, four corners or custom position.
 - Per-widget label, opacity, and backdrop blur settings.
-- State and lap history saved in `chrome.storage.local`.
-- High precision while the tab is active using `performance.now()`. Animation-frame delays do not affect elapsed time; running state is also periodically checkpointed and restored across a page reload.
+- Shared stopwatch state and lap history saved in `chrome.storage.local` and synchronized across open YouTube tabs.
+- A common start-time anchor keeps running timers aligned across tabs and lets them continue while switching tabs, suspending Chrome, or reopening YouTube later. Each tab renders elapsed time with `performance.now()`.
+- Opacity and other widget settings persist between videos and synchronize to other open YouTube tabs.
 - macOS Option shortcuts, configurable in Chrome.
 - YouTube SPA navigation and player replacement handling.
 
@@ -40,6 +41,8 @@ Run these checks in Chrome on macOS, including an Apple Silicon Mac and a Retina
 
 - [ ] Normal playback and YouTube native fullscreen; widget remains clickable and visible.
 - [ ] Chrome fullscreen and leaving/re-entering fullscreen.
+- [ ] Open two YouTube tabs; start/pause/reset/lap in either and confirm the same timer state and opacity in both.
+- [ ] Switch to a non-YouTube tab, wait, then return to YouTube and confirm elapsed time continued.
 - [ ] Add multiple stopwatches; verify timers, laps, settings, and removal are independent.
 - [ ] Drag with a trackpad; test every corner and custom positioning after resizing the player.
 - [ ] Option shortcuts and shortcut customization; verify typing into the label input does not trigger player shortcuts.
